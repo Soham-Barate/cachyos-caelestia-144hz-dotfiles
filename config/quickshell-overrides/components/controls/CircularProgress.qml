@@ -40,7 +40,8 @@ Item {
 
     Shape {
         preferredRendererType: Shape.CurveRenderer
-        asynchronous: true
+        asynchronous: false
+        visible: root.visible
         opacity: Math.min(1, remainingArc.sweepAngle)
 
         ShapePath {
