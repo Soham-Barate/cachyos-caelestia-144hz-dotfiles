@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Toggle the on-demand Caelestia Quickshell wallpaper picker (SUPER + SHIFT + W).
+set -euo pipefail
+
+PICKER="$HOME/.config/caelestia/wallpaper-picker.qml"
+if pkill -f "qs -p $PICKER" 2>/dev/null; then
+    exit 0
+fi
+exec qs -p "$PICKER"

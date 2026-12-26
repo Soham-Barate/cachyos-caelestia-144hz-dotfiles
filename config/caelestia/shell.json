@@ -1,0 +1,60 @@
+{
+    "appearance": {
+        "anim": {
+            "durations": {
+                "scale": 0.45
+            }
+        },
+        "transparency": {
+            "enabled": false
+        }
+    },
+    "background": {
+        "desktopClock": {
+            "background": {
+                "blur": false,
+                "opacity": 1
+            },
+            "shadow": {
+                "enabled": false
+            }
+        },
+        "visualiser": {
+            "blur": false
+        }
+    },
+    "bar": {
+        "dragThreshold": 20,
+        "showOnHover": true
+    },
+    "border": {
+        "smoothing": 0
+    },
+    "dashboard": {
+        "showClockSeconds": true,
+        "showWeather": false
+    },
+    "general": {
+        "apps": {
+            "explorer": [
+                "dolphin"
+            ],
+            "terminal": [
+                "kitty"
+            ]
+        }
+    },
+    "launcher": {
+        "showOnHover": true
+    },
+    "osd": {
+        "enableMicrophone": false
+    },
+    "services": {
+        "clockFormat": "TwelveHour",
+        "gpuType": "Nvidia"
+    },
+    "sidebar": {
+        "showOnHover": true
+    }
+}

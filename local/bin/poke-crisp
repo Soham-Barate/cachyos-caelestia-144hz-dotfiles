@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Pre-scale an animated Pokémon GIF with crisp nearest-neighbor pixel scaling
+and transparent horizontal+vertical centering into a fixed 234x216 canvas.
+Prevents Kitty's bilinear --scale-up from blurring pixel art.
+"""
+import os
+import subprocess
+import sys
+from PIL import Image
+
+BOX_W = 234
+BOX_H = 216
+
+
+def main() -> int:
+    if len(sys.argv) != 3:
+        sys.stderr.write("usage: poke-crisp <src.gif> <dst.gif>\n")
+        return 2
+    src, dst = sys.argv[1], sys.argv[2]
+    if not os.path.isfile(src):
+        return 1
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    with Image.open(src) as im:
+        w, h = im.size
+    fit = min(BOX_W / w, BOX_H / h)
+    # Prefer clean integer scale factor >= 2 so every pixel has identical width/height
+    if fit >= 2.0:
+        scale = int(fit)
+        tw, th = w * scale, h * scale
+    else:
+        tw, th = max(1, int(round(w * fit))), max(1, int(round(h * fit)))
+    tmp = f"{dst}.{os.getpid()}.tmp.gif"
+    vf = (
+        f"scale={tw}:{th}:flags=neighbor,"
+        f"format=rgba,"
+        f"pad={BOX_W}:{BOX_H}:({BOX_W}-iw)/2:({BOX_H}-ih)/2:color=#00000000,"
+        f"split[s0][s1];"
+        f"[s0]palettegen=reserve_transparent=1:stats_mode=single[p];"
+        f"[s1][p]paletteuse=alpha_threshold=128:diff_mode=none:new=1"
+    )
+    try:
+        subprocess.run(
+            ["ffmpeg", "-y", "-v", "error", "-i", src, "-filter_complex", vf, "-gifflags", "-offsetting", tmp],
+            check=True,
+        )
+        os.replace(tmp, dst)
+        return 0
+    except Exception:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
