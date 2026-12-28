@@ -90,10 +90,9 @@ function pokefetch --description "Display wallpaper-matched animated Pokémon sp
 
     # === Preferred: ANIMATED Pokémon (Kitty image left + Fastfetch info right) ===
     set -l crisp_gifs $adir/.crisp/*.gif
-    set -l gifs $adir/*.gif
-    if test "$force_static" -eq 0; and test "$in_kitty" -eq 1; and test (count $gifs) -gt 0
+    if test "$force_static" -eq 0; and test "$in_kitty" -eq 1; and begin; test (count $crisp_gifs) -gt 0; or set -q POKE_FIJO; end
         # Always pick randomly from pre-scaled crisp 234x216 sprites for instant launch + full crisp size.
-        # Zero ffmpeg work at startup; ignores wallpaper color.
+        # Zero ffmpeg work and no redundant glob of raw GIFs at startup; ignores wallpaper color.
         set -l gif ""
         if set -q POKE_FIJO; and test -f "$adir/$POKE_FIJO.gif"
             set gif "$adir/$POKE_FIJO.gif"
@@ -101,12 +100,13 @@ function pokefetch --description "Display wallpaper-matched animated Pokémon sp
             set -l idx (random 1 (count $crisp_gifs))
             set gif "$crisp_gifs[$idx]"
         else
+            set -l gifs $adir/*.gif
             set -l idx (random 1 (count $gifs))
             set gif "$gifs[$idx]"
         end
 
-        # Strip CPU/GPU clock suffixes so info fits cleanly beside the sprite (matching upstream)
-        set -l il (fastfetch --logo none 2>/dev/null | sed -E 's/ \([0-9]+\) @ [0-9.]+ GHz//; s/ @ [0-9.]+ GHz//; s/ \[(Integrated|Discrete)\]//')
+        # Strip CPU/GPU clock suffixes in-process (no sed fork) so info fits cleanly beside the sprite
+        set -l il (fastfetch --logo none 2>/dev/null | string replace -r ' \([0-9]+\) @ [0-9.]+ GHz' '' | string replace -r ' @ [0-9.]+ GHz' '' | string replace -r ' \[(Integrated|Discrete)\]' '')
         set -l n (count $il)
         set -l indent 32
         set -l box_w 26
@@ -124,15 +124,14 @@ function pokefetch --description "Display wallpaper-matched animated Pokémon sp
             end
         end
 
-        printf "\033[2J\033[H"
-        printf "\033[?7l"
+        # Render fetch text immediately before invoking kitten icat so the window is never blank
+        printf "\033[2J\033[H\033[?7l"
         for ln in $il
             printf "%*s%s\n" $indent "" "$ln"
         end
         printf "\033[?7h"
-        # Render crisp pre-scaled pixel-art GIF (nearest-neighbor, centered in 234x216 box)
-        # without --scale-up so Kitty never bilinear-blurs tiny sprites.
-        kitten icat --stdin=no --align center --place "$box_w"x"$box_h"@2x1 --loop -1 "$play" 2>/dev/null
+        # Use --transfer-mode=file directly to skip terminal capability probing (identical GIF animation quality)
+        kitten icat --stdin=no --transfer-mode=file --align center --place "$box_w"x"$box_h"@2x1 --loop -1 "$play" 2>/dev/null
         set -l end_row (math "max($n, $box_h + 2)")
         printf "\033[%d;1H" (math "$end_row + 1")
         return 0
