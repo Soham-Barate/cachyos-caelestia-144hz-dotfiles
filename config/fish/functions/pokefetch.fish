@@ -111,10 +111,9 @@ function pokefetch --description "Display wallpaper-matched animated Pokémon sp
         if test -s "$crisp"
             set play "$crisp"
         else if command -q poke-crisp
-            poke-crisp "$gif" "$crisp" >/dev/null 2>&1
-            if test -s "$crisp"
-                set play "$crisp"
-            end
+            # Never block startup (~1s ffmpeg); generate crisp cache in background for next time
+            poke-crisp "$gif" "$crisp" >/dev/null 2>&1 &
+            disown 2>/dev/null
         end
 
         printf "\033[2J\033[H"
