@@ -28,6 +28,11 @@ return {
     -- Disable SUPER + D (special:communication scratchpad toggle)
     kbCommunicationWs = "",
 
+    -- Keybind overrides: SUPER+Q opens Kitty, SUPER+C closes active window (replaces old bindings)
+    kbTerminal    = "SUPER + Q",
+    kbCloseWindow = "SUPER + C",
+    kbEditor      = "",
+
     -- Laptop-friendly sleep command (works cleanly without hibernate swap setup)
     sleepGestureCmd = "systemctl suspend",
 }

@@ -129,19 +129,11 @@ hl.window_rule({
     no_blur = false,
 })
 
--- Float and center our on-demand wallpaper picker overlay
-hl.window_rule({
-    match  = { title = "Caelestia Wallpaper Picker" },
-    float  = true,
-    center = true,
-    size   = "1100 680",
-})
-
 -----------------------------------------
 ---- WALLPAPER SWITCHER KEYBINDING   ----
 -----------------------------------------
--- SUPER + SHIFT + W toggles the on-demand Quickshell thumbnail wallpaper picker.
-hl.bind("SUPER + SHIFT + W", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/caelestia-wall-picker"))
+-- SUPER + SHIFT + W toggles Caelestia's built-in launcher wallpaper switcher (>wallpaper).
+hl.bind("SUPER + SHIFT + W", hl.dsp.exec_cmd("qs -c caelestia ipc call drawers wallpaper"))
 
 ----------------------------------------------
 ---- FIRST-BOOT SCHEME & WALLPAPER SEEDER ----
