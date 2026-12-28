@@ -89,14 +89,20 @@ function pokefetch --description "Display wallpaper-matched animated Pokémon sp
     end
 
     # === Preferred: ANIMATED Pokémon (Kitty image left + Fastfetch info right) ===
+    set -l crisp_gifs $adir/.crisp/*.gif
     set -l gifs $adir/*.gif
     if test "$force_static" -eq 0; and test "$in_kitty" -eq 1; and test (count $gifs) -gt 0
-        # Always pick a truly random Pokémon from all cached sprites (ignores wallpaper color)
-        set -l idx (random 1 (count $gifs))
-        set -l gif "$gifs[$idx]"
-
+        # Always pick randomly from pre-scaled crisp 234x216 sprites for instant launch + full crisp size.
+        # Zero ffmpeg work at startup; ignores wallpaper color.
+        set -l gif ""
         if set -q POKE_FIJO; and test -f "$adir/$POKE_FIJO.gif"
             set gif "$adir/$POKE_FIJO.gif"
+        else if test (count $crisp_gifs) -gt 0
+            set -l idx (random 1 (count $crisp_gifs))
+            set gif "$crisp_gifs[$idx]"
+        else
+            set -l idx (random 1 (count $gifs))
+            set gif "$gifs[$idx]"
         end
 
         # Strip CPU/GPU clock suffixes so info fits cleanly beside the sprite (matching upstream)
@@ -111,9 +117,11 @@ function pokefetch --description "Display wallpaper-matched animated Pokémon sp
         if test -s "$crisp"
             set play "$crisp"
         else if command -q poke-crisp
-            # Never block startup (~1s ffmpeg); generate crisp cache in background for next time
-            poke-crisp "$gif" "$crisp" >/dev/null 2>&1 &
-            disown 2>/dev/null
+            # Only reached when POKE_FIJO pins an uncached sprite or .crisp is empty
+            poke-crisp "$gif" "$crisp" >/dev/null 2>&1
+            if test -s "$crisp"
+                set play "$crisp"
+            end
         end
 
         printf "\033[2J\033[H"
