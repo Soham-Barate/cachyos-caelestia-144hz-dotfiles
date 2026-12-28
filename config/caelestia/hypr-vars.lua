@@ -29,9 +29,11 @@ return {
     kbCommunicationWs = "",
 
     -- Keybind overrides: SUPER+Q opens Kitty, SUPER+C closes active window (replaces old bindings)
-    kbTerminal    = "SUPER + Q",
-    kbCloseWindow = "SUPER + C",
-    kbEditor      = "",
+    kbTerminal             = "SUPER + Q",
+    kbCloseWindow          = "SUPER + C",
+    kbEditor               = "",
+    kbClipboard            = "SUPER + B",
+    kbToggleWindowFloating = "SUPER + V",
 
     -- Laptop-friendly sleep command (works cleanly without hibernate swap setup)
     sleepGestureCmd = "systemctl suspend",
