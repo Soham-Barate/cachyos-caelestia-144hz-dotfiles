@@ -5,6 +5,18 @@
                 "scale": 0.45
             }
         },
+        "font": {
+            "scale": 0.9
+        },
+        "padding": {
+            "scale": 0.9
+        },
+        "rounding": {
+            "scale": 0.9
+        },
+        "spacing": {
+            "scale": 0.9
+        },
         "transparency": {
             "enabled": false
         }
@@ -28,7 +40,8 @@
         "showOnHover": true
     },
     "border": {
-        "smoothing": 0
+        "smoothing": 0,
+        "thickness": 5
     },
     "dashboard": {
         "showClockSeconds": true,
