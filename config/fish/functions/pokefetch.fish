@@ -91,11 +91,9 @@ function pokefetch --description "Display wallpaper-matched animated Pokémon sp
     # === Preferred: ANIMATED Pokémon (Kitty image left + Fastfetch info right) ===
     set -l gifs $adir/*.gif
     if test "$force_static" -eq 0; and test "$in_kitty" -eq 1; and test (count $gifs) -gt 0
-        set -l gif (_poke_theme_pick gif)
-        if test -z "$gif"
-            set -l idx (random 1 (count $gifs))
-            set gif "$gifs[$idx]"
-        end
+        # Always pick a truly random Pokémon from all cached sprites (ignores wallpaper color)
+        set -l idx (random 1 (count $gifs))
+        set -l gif "$gifs[$idx]"
 
         if set -q POKE_FIJO; and test -f "$adir/$POKE_FIJO.gif"
             set gif "$adir/$POKE_FIJO.gif"
@@ -137,7 +135,7 @@ function pokefetch --description "Display wallpaper-matched animated Pokémon sp
     set -l sprites $aart/*.png
     set -l sprite ""
     if test (count $sprites) -gt 0
-        set -l cand (_poke_theme_pick png)
+        set -l cand ""
         if set -q POKE_FIJO; and test -f "$aart/$POKE_FIJO.png"
             set cand "$aart/$POKE_FIJO.png"
         end
