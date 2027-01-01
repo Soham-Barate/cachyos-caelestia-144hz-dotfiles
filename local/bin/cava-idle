@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""cava-idle: Ambient bouncing bars when silent; automatically hands off to real cava when audio plays."""
+
+import math
+import os
+import random
+import select
+import shutil
+import signal
+import subprocess
+import sys
+import termios
+import time
+import tty
+
+BLOCKS = " ▁▂▃▄▅▆▇█"
+# Matches ~/.config/cava/config 8-stop gradient
+GRADIENT = [
+    (0x8D, 0xF1, 0xDF),
+    (0x9F, 0xEE, 0xE7),
+    (0x93, 0xEA, 0xE9),
+    (0x70, 0xD7, 0xDB),
+    (0x57, 0xCD, 0xDA),
+    (0x86, 0xD9, 0xE7),
+    (0x60, 0xCF, 0xE8),
+    (0xAB, 0xBE, 0xF0),
+]
+
+def hex_rgb(row, total):
+    if total <= 1:
+        r, g, b = GRADIENT[0]
+    else:
+        pos = (1.0 - row / (total - 1)) * (len(GRADIENT) - 1)
+        i = int(pos)
+        j = min(i + 1, len(GRADIENT) - 1)
+        t = pos - i
+        r = int(GRADIENT[i][0] + (GRADIENT[j][0] - GRADIENT[i][0]) * t)
+        g = int(GRADIENT[i][1] + (GRADIENT[j][1] - GRADIENT[i][1]) * t)
+        b = int(GRADIENT[i][2] + (GRADIENT[j][2] - GRADIENT[i][2]) * t)
+    return f"\033[38;2;{r};{g};{b}m"
+
+def audio_playing():
+    try:
+        out = subprocess.check_output(
+            ["pactl", "list", "sink-inputs"],
+            stderr=subprocess.DEVNULL,
+            text=True,
+            timeout=0.5,
+        )
+        return "Corked: no" in out
+    except Exception:
+        return False
+
+def run_idle(stop_check):
+    fd = sys.stdin.fileno()
+    old_settings = termios.tcgetattr(fd) if sys.stdin.isatty() else None
+    sys.stdout.write("\033[?25l\033[2J")
+    sys.stdout.flush()
+    vals = []
+    targets = []
+    t = 0.0
+    last_audio_check = 0.0
+    try:
+        if old_settings is not None:
+            tty.setcbreak(fd)
+        while True:
+            now = time.monotonic()
+            if now - last_audio_check >= 1.0:
+                last_audio_check = now
+                if stop_check():
+                    return "audio"
+
+            if sys.stdin.isatty():
+                r, _, _ = select.select([sys.stdin], [], [], 0)
+                if r:
+                    ch = sys.stdin.read(1)
+                    if ch in ("q", "Q", "\x03"):
+                        return "quit"
+
+            cols, rows = shutil.get_terminal_size((80, 24))
+            nbars = max(8, cols // 2)
+            height = max(4, rows - 1)
+            if len(vals) != nbars:
+                vals = [random.uniform(0.08, 0.35) for _ in range(nbars)]
+                targets = [random.uniform(0.05, 0.65) for _ in range(nbars)]
+
+            t += 0.06
+            for i in range(nbars):
+                if random.random() < 0.08:
+                    wave = 0.25 + 0.22 * math.sin(t * 1.3 + i * 0.32)
+                    targets[i] = max(0.04, min(0.82, wave + random.uniform(-0.18, 0.35)))
+                vals[i] += (targets[i] - vals[i]) * 0.16
+
+            row_colors = [hex_rgb(r, height) for r in range(height)]
+            buf = ["\033[H"]
+            for r in range(height):
+                level_base = height - 1 - r
+                line = [row_colors[r]]
+                for i in range(nbars):
+                    h = vals[i] * height
+                    frac = h - level_base
+                    if frac >= 1.0:
+                        line.append("█ ")
+                    elif frac <= 0.0:
+                        line.append("  ")
+                    else:
+                        idx = max(1, min(len(BLOCKS) - 1, int(frac * (len(BLOCKS) - 1))))
+                        line.append(BLOCKS[idx] + " ")
+                line.append("\033[0m")
+                buf.append("".join(line))
+            sys.stdout.write("\n".join(buf))
+            sys.stdout.flush()
+            time.sleep(0.033)  # ~30 FPS, negligible CPU
+    finally:
+        if old_settings is not None:
+            termios.tcsetattr(fd, termios.TCSADRAIN, old_settings)
+        sys.stdout.write("\033[0m\033[?25h")
+        sys.stdout.flush()
+
+def run_cava():
+    proc = subprocess.Popen(["cava"])
+    quiet_since = None
+    try:
+        while proc.poll() is None:
+            time.sleep(1.0)
+            if audio_playing():
+                quiet_since = None
+            else:
+                if quiet_since is None:
+                    quiet_since = time.monotonic()
+                elif time.monotonic() - quiet_since >= 3.0:
+                    proc.terminate()
+                    try:
+                        proc.wait(timeout=1.5)
+                    except subprocess.TimeoutExpired:
+                        proc.kill()
+                    return "idle"
+        return "quit"
+    except KeyboardInterrupt:
+        proc.terminate()
+        try:
+            proc.wait(timeout=1.5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+        return "quit"
+
+def main():
+    signal.signal(signal.SIGINT, lambda *_: sys.exit(0))
+    while True:
+        if audio_playing():
+            res = run_cava()
+        else:
+            res = run_idle(audio_playing)
+        if res == "quit":
+            break
+
+if __name__ == "__main__":
+    main()

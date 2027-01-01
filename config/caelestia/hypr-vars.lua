@@ -15,7 +15,7 @@ return {
 
     -- Touchpad
     touchpadDisableTyping = true,
-    touchpadScrollFactor  = 0.5,
+    touchpadScrollFactor  = 0.25,
 
     -- Tighter window edge gaps inside and outside apps
     windowGapsIn        = 4,
