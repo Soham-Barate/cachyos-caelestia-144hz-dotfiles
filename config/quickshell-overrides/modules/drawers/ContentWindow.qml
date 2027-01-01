@@ -33,11 +33,11 @@ StyledWindow {
     readonly property real sdfBorderOffset: 2 * fsTransitionProg // SDFs joins are not exact, so offset by 2px to ensure nothing shows
     readonly property real borderThickness: contentItem.Config.border.thickness * (1 - fsTransitionProg)
     readonly property real roundingScale: (RuntimeState.gameMode && GlobalConfig.utilities.gameMode.options["decoration:rounding"] === 0 ? 0 : 1) * (1 - fsTransitionProg)
-    readonly property real shadowOpacity: 0.7 * (1 - fsTransitionProg)
+    readonly property real shadowOpacity: 0
     readonly property real borderLayoutThickness: hasFullscreen ? 0 : contentItem.Config.border.thickness
     readonly property bool panelsAboveToplevels: !hasFullscreen || WlrLayershell.layer === WlrLayer.Overlay
 
-    property color surfaceColour: Colours.tPalette.surface
+    property color surfaceColour: Qt.tint(Colours.tPalette.surfaceContainer, Qt.alpha(Colours.palette.primaryContainer, 0.45))
 
     readonly property int dragMaskPadding: {
         if (focusGrab.active || panels.popouts.isDetached)
