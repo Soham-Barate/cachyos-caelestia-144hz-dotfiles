@@ -13,7 +13,9 @@ Item {
     implicitHeight: Math.round(Tokens.font.body.large.pointSize * 1.8)
 
     MouseArea {
+        id: mouseArea
         anchors.fill: parent
+        hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: {
             const screenState = ShellState.forActive();
@@ -22,9 +24,29 @@ Item {
     }
 
     Loader {
+        id: logoLoader
         asynchronous: true
         anchors.centerIn: parent
         sourceComponent: SysInfo.isDefaultLogo ? caelestiaLogo : distroIcon
+
+        // Smooth CachyOS-style hover lift + tilt + click bounce (0% idle CPU/GPU cost)
+        scale: mouseArea.pressed ? 0.88 : mouseArea.containsMouse ? 1.18 : 1.0
+        rotation: mouseArea.containsMouse ? 360 : 0
+
+        Behavior on scale {
+            NumberAnimation {
+                duration: 220
+                easing.type: Easing.OutBack
+                easing.overshoot: 1.4
+            }
+        }
+
+        Behavior on rotation {
+            NumberAnimation {
+                duration: 550
+                easing.type: Easing.OutCubic
+            }
+        }
     }
 
     Component {
