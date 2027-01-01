@@ -138,11 +138,12 @@ hl.bind("SUPER + SHIFT + W", hl.dsp.exec_cmd("qs -c caelestia ipc call drawers w
 -----------------------------------------
 ---- REGION SCREENSHOT FIX (2.7.0)   ----
 -----------------------------------------
--- caelestia-shell 2.7.0 removed the areapicker global shortcuts; bind directly to the CLI.
+-- caelestia-shell 2.7.0 removed the areapicker IPC target ("Target not found").
+-- Use grim + slurp + wl-copy directly (saves to ~/Pictures/Screenshots and copies to clipboard).
 hl.unbind("SUPER + SHIFT + S")
 hl.unbind("SUPER + SHIFT + ALT + S")
-hl.bind("SUPER + SHIFT + S",       hl.dsp.exec_cmd("caelestia screenshot -r -f"))
-hl.bind("SUPER + SHIFT + ALT + S", hl.dsp.exec_cmd("caelestia screenshot -r"))
+hl.bind("SUPER + SHIFT + S",       hl.dsp.exec_cmd([[sh -c 'dir="$HOME/Pictures/Screenshots"; mkdir -p "$dir"; g="$(slurp)" || exit 0; f="$dir/$(date +%Y-%m-%d_%H-%M-%S).png"; grim -g "$g" "$f" && wl-copy < "$f" && notify-send "Screenshot saved" "$f"']]))
+hl.bind("SUPER + SHIFT + ALT + S", hl.dsp.exec_cmd([[sh -c 'g="$(slurp)" || exit 0; grim -g "$g" - | wl-copy && notify-send "Screenshot copied" "Region copied to clipboard"']]))
 
 -----------------------------------------
 ---- 3-FINGER ALT-TAB GESTURE        ----
