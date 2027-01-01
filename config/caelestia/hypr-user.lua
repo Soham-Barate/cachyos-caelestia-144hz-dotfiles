@@ -97,25 +97,25 @@ hl.window_rule({
 })
 
 -----------------------------------------
----- CALM, SMOOTH EASE-IN-OUT 144HZ  ----
+---- ULTRA-SMOOTH BOUNCY 144HZ ANIMS ----
 -----------------------------------------
--- Speeds are in deciseconds (2.4 = 240 ms), calm ease-out/ease-in-out with zero overshoot bounce.
+-- Crisp slide/popin with gentle overshoot bounce (less fade-ish, silky smooth at 144 Hz).
 
-hl.curve("calmOut",    { type = "bezier", points = { { 0.22, 1.00 }, { 0.36, 1.00 } } })
-hl.curve("calmInOut",  { type = "bezier", points = { { 0.40, 0.00 }, { 0.20, 1.00 } } })
-hl.curve("gentleExit", { type = "bezier", points = { { 0.35, 0.00 }, { 0.65, 1.00 } } })
+hl.curve("smoothBounce", { type = "bezier", points = { { 0.18, 1.09 }, { 0.28, 1.00 } } })
+hl.curve("calmOut",      { type = "bezier", points = { { 0.22, 1.00 }, { 0.36, 1.00 } } })
+hl.curve("gentleExit",   { type = "bezier", points = { { 0.35, 0.00 }, { 0.65, 1.00 } } })
 
-hl.animation({ leaf = "windowsIn",        enabled = true, speed = 2.4, bezier = "calmOut",    style = "popin 92%" })
-hl.animation({ leaf = "windowsOut",       enabled = true, speed = 1.9, bezier = "gentleExit", style = "popin 94%" })
-hl.animation({ leaf = "windowsMove",      enabled = true, speed = 2.4, bezier = "calmInOut" })
-hl.animation({ leaf = "workspaces",       enabled = true, speed = 2.5, bezier = "calmInOut",  style = "slide" })
-hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 2.3, bezier = "calmOut",    style = "slidefadevert 10%" })
-hl.animation({ leaf = "layersIn",         enabled = true, speed = 2.3, bezier = "calmOut",    style = "slide" })
-hl.animation({ leaf = "layersOut",        enabled = true, speed = 1.8, bezier = "gentleExit", style = "slide" })
-hl.animation({ leaf = "fadeLayers",       enabled = true, speed = 2.2, bezier = "calmInOut" })
-hl.animation({ leaf = "fade",             enabled = true, speed = 2.2, bezier = "calmInOut" })
-hl.animation({ leaf = "fadeDim",          enabled = true, speed = 2.0, bezier = "calmInOut" })
-hl.animation({ leaf = "border",           enabled = true, speed = 2.4, bezier = "calmInOut" })
+hl.animation({ leaf = "windowsIn",        enabled = true, speed = 2.6, bezier = "smoothBounce", style = "popin 82%" })
+hl.animation({ leaf = "windowsOut",       enabled = true, speed = 1.9, bezier = "gentleExit",   style = "popin 88%" })
+hl.animation({ leaf = "windowsMove",      enabled = true, speed = 2.8, bezier = "smoothBounce" })
+hl.animation({ leaf = "workspaces",       enabled = true, speed = 2.7, bezier = "smoothBounce", style = "slide" })
+hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 2.5, bezier = "smoothBounce", style = "slidevert" })
+hl.animation({ leaf = "layersIn",         enabled = true, speed = 2.3, bezier = "calmOut",      style = "slide" })
+hl.animation({ leaf = "layersOut",        enabled = true, speed = 1.8, bezier = "gentleExit",   style = "slide" })
+hl.animation({ leaf = "fadeLayers",       enabled = true, speed = 1.8, bezier = "calmOut" })
+hl.animation({ leaf = "fade",             enabled = true, speed = 1.6, bezier = "calmOut" })
+hl.animation({ leaf = "fadeDim",          enabled = true, speed = 1.6, bezier = "calmOut" })
+hl.animation({ leaf = "border",           enabled = true, speed = 2.2, bezier = "calmOut" })
 
 -----------------------------------------
 ---- KITTY SUBTLE BLUR & 0.92 BG RULE  ----
