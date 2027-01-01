@@ -144,12 +144,7 @@ StyledWindow {
     Item {
         anchors.fill: parent
         opacity: root.surfaceColour.a
-        layer.enabled: true
-        layer.effect: MultiEffect {
-            shadowEnabled: true
-            blurMax: 15
-            shadowColor: Qt.alpha("black", Math.max(0, root.shadowOpacity))
-        }
+        layer.enabled: false
 
         PanelBlobs {
             id: blobs

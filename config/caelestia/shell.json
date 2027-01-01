@@ -40,6 +40,8 @@
         "showOnHover": true
     },
     "border": {
+        "rounding": 18,
+        "screenRounding": 0,
         "smoothing": 0,
         "thickness": 5
     },
