@@ -136,6 +136,15 @@ hl.window_rule({
 hl.bind("SUPER + SHIFT + W", hl.dsp.exec_cmd("qs -c caelestia ipc call drawers wallpaper"))
 
 -----------------------------------------
+---- REGION SCREENSHOT FIX (2.7.0)   ----
+-----------------------------------------
+-- caelestia-shell 2.7.0 removed the areapicker global shortcuts; bind directly to the CLI.
+hl.unbind("SUPER + SHIFT + S")
+hl.unbind("SUPER + ALT + SHIFT + S")
+hl.bind("SUPER + SHIFT + S",       hl.dsp.exec_cmd("caelestia screenshot -r -f"))
+hl.bind("SUPER + ALT + SHIFT + S", hl.dsp.exec_cmd("caelestia screenshot -r"))
+
+-----------------------------------------
 ---- 3-FINGER ALT-TAB GESTURE        ----
 -----------------------------------------
 -- 3-finger swipe left/right cycles between windows (4-finger horizontal remains workspace switch).
