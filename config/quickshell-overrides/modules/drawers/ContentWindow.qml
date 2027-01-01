@@ -159,6 +159,95 @@ StyledWindow {
             borderRounding: Config.border.rounding * root.roundingScale
             sdfBorderOffset: root.sdfBorderOffset
         }
+
+        // Crisp 4 inner desktop-frame corner fillets (zero-cost replacement when border.smoothing = 0)
+        Item {
+            id: innerFrameCorners
+            anchors.fill: parent
+            visible: !root.hasFullscreen && root.borderThickness > 0
+            readonly property real r: 18
+
+            // Top-left (where top thin border meets left bar)
+            Canvas {
+                x: bar.implicitWidth
+                y: root.borderThickness
+                width: innerFrameCorners.r
+                height: innerFrameCorners.r
+                property color col: root.surfaceColour
+                onColChanged: requestPaint()
+                onPaint: {
+                    const ctx = getContext("2d");
+                    ctx.clearRect(0, 0, width, height);
+                    ctx.fillStyle = col;
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(width, 0);
+                    ctx.arc(width, height, width, -Math.PI / 2, Math.PI, true);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            }
+            // Top-right
+            Canvas {
+                x: parent.width - root.borderThickness - innerFrameCorners.r
+                y: root.borderThickness
+                width: innerFrameCorners.r
+                height: innerFrameCorners.r
+                property color col: root.surfaceColour
+                onColChanged: requestPaint()
+                onPaint: {
+                    const ctx = getContext("2d");
+                    ctx.clearRect(0, 0, width, height);
+                    ctx.fillStyle = col;
+                    ctx.beginPath();
+                    ctx.moveTo(width, 0);
+                    ctx.lineTo(0, 0);
+                    ctx.arc(0, height, width, -Math.PI / 2, 0, false);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            }
+            // Bottom-left (where bottom thin border meets left bar)
+            Canvas {
+                x: bar.implicitWidth
+                y: parent.height - root.borderThickness - innerFrameCorners.r
+                width: innerFrameCorners.r
+                height: innerFrameCorners.r
+                property color col: root.surfaceColour
+                onColChanged: requestPaint()
+                onPaint: {
+                    const ctx = getContext("2d");
+                    ctx.clearRect(0, 0, width, height);
+                    ctx.fillStyle = col;
+                    ctx.beginPath();
+                    ctx.moveTo(0, height);
+                    ctx.lineTo(width, height);
+                    ctx.arc(width, 0, width, Math.PI / 2, Math.PI, false);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            }
+            // Bottom-right
+            Canvas {
+                x: parent.width - root.borderThickness - innerFrameCorners.r
+                y: parent.height - root.borderThickness - innerFrameCorners.r
+                width: innerFrameCorners.r
+                height: innerFrameCorners.r
+                property color col: root.surfaceColour
+                onColChanged: requestPaint()
+                onPaint: {
+                    const ctx = getContext("2d");
+                    ctx.clearRect(0, 0, width, height);
+                    ctx.fillStyle = col;
+                    ctx.beginPath();
+                    ctx.moveTo(width, height);
+                    ctx.lineTo(0, height);
+                    ctx.arc(0, 0, width, Math.PI / 2, 0, true);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            }
+        }
     }
 
     Interactions {
