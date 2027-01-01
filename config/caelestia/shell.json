@@ -2,7 +2,7 @@
     "appearance": {
         "anim": {
             "durations": {
-                "scale": 0.45
+                "scale": 0.85
             }
         },
         "font": {

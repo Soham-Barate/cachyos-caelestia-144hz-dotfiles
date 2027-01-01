@@ -17,6 +17,11 @@ return {
     touchpadDisableTyping = true,
     touchpadScrollFactor  = 0.5,
 
+    -- Tighter window edge gaps inside and outside apps
+    windowGapsIn        = 4,
+    windowGapsOut       = 5,
+    singleWindowGapsOut = 6,
+
     -- Solid opaque UI / maximum 144Hz performance (no global blur, shadow, or 0.95 opacity)
     windowOpacity    = 1.0,
     blurEnabled      = false,

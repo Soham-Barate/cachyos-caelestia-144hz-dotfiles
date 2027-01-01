@@ -75,7 +75,7 @@ hl.config({
             input_methods     = false,
             xray              = false,
             new_optimizations = true,
-            size              = 6,
+            size              = 8,
             passes            = 2,
         },
         shadow = {
@@ -97,25 +97,25 @@ hl.window_rule({
 })
 
 -----------------------------------------
----- SNAPPY 144HZ BOUNCY ANIMATIONS  ----
+---- CALM, SMOOTH EASE-IN-OUT 144HZ  ----
 -----------------------------------------
--- Speeds are in deciseconds (1.6 = 160 ms), synced natively to eDP-1's 144 Hz vblank.
+-- Speeds are in deciseconds (2.4 = 240 ms), calm ease-out/ease-in-out with zero overshoot bounce.
 
-hl.curve("snappyBounce", { type = "bezier", points = { { 0.16, 1.08 }, { 0.30, 1.00 } } })
-hl.curve("fastOut",      { type = "bezier", points = { { 0.40, 0.00 }, { 0.85, 0.15 } } })
-hl.curve("smoothInOut",  { type = "bezier", points = { { 0.22, 1.00 }, { 0.36, 1.00 } } })
+hl.curve("calmOut",    { type = "bezier", points = { { 0.22, 1.00 }, { 0.36, 1.00 } } })
+hl.curve("calmInOut",  { type = "bezier", points = { { 0.40, 0.00 }, { 0.20, 1.00 } } })
+hl.curve("gentleExit", { type = "bezier", points = { { 0.35, 0.00 }, { 0.65, 1.00 } } })
 
-hl.animation({ leaf = "windowsIn",        enabled = true, speed = 1.6, bezier = "snappyBounce", style = "popin 88%" })
-hl.animation({ leaf = "windowsOut",       enabled = true, speed = 1.2, bezier = "fastOut",      style = "popin 92%" })
-hl.animation({ leaf = "windowsMove",      enabled = true, speed = 1.8, bezier = "smoothInOut" })
-hl.animation({ leaf = "workspaces",       enabled = true, speed = 1.7, bezier = "snappyBounce", style = "slide" })
-hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 1.6, bezier = "snappyBounce", style = "slidefadevert 15%" })
-hl.animation({ leaf = "layersIn",         enabled = true, speed = 1.6, bezier = "snappyBounce", style = "slide" })
-hl.animation({ leaf = "layersOut",        enabled = true, speed = 1.2, bezier = "fastOut",      style = "slide" })
-hl.animation({ leaf = "fadeLayers",       enabled = true, speed = 1.4, bezier = "smoothInOut" })
-hl.animation({ leaf = "fade",             enabled = true, speed = 1.5, bezier = "smoothInOut" })
-hl.animation({ leaf = "fadeDim",          enabled = true, speed = 1.4, bezier = "smoothInOut" })
-hl.animation({ leaf = "border",           enabled = true, speed = 1.8, bezier = "smoothInOut" })
+hl.animation({ leaf = "windowsIn",        enabled = true, speed = 2.4, bezier = "calmOut",    style = "popin 92%" })
+hl.animation({ leaf = "windowsOut",       enabled = true, speed = 1.9, bezier = "gentleExit", style = "popin 94%" })
+hl.animation({ leaf = "windowsMove",      enabled = true, speed = 2.4, bezier = "calmInOut" })
+hl.animation({ leaf = "workspaces",       enabled = true, speed = 2.5, bezier = "calmInOut",  style = "slide" })
+hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 2.3, bezier = "calmOut",    style = "slidefadevert 10%" })
+hl.animation({ leaf = "layersIn",         enabled = true, speed = 2.3, bezier = "calmOut",    style = "slide" })
+hl.animation({ leaf = "layersOut",        enabled = true, speed = 1.8, bezier = "gentleExit", style = "slide" })
+hl.animation({ leaf = "fadeLayers",       enabled = true, speed = 2.2, bezier = "calmInOut" })
+hl.animation({ leaf = "fade",             enabled = true, speed = 2.2, bezier = "calmInOut" })
+hl.animation({ leaf = "fadeDim",          enabled = true, speed = 2.0, bezier = "calmInOut" })
+hl.animation({ leaf = "border",           enabled = true, speed = 2.4, bezier = "calmInOut" })
 
 -----------------------------------------
 ---- KITTY SUBTLE BLUR & 0.92 BG RULE  ----
