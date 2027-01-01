@@ -139,8 +139,20 @@ hl.bind("SUPER + SHIFT + W", hl.dsp.exec_cmd("qs -c caelestia ipc call drawers w
 ---- 3-FINGER ALT-TAB GESTURE        ----
 -----------------------------------------
 -- 3-finger swipe left/right cycles between windows (4-finger horizontal remains workspace switch).
-hl.gesture({ fingers = 3, direction = "left",  action = hl.dsp.window.cycle_next() })
-hl.gesture({ fingers = 3, direction = "right", action = hl.dsp.window.cycle_next({ next = false }) })
+hl.gesture({
+    fingers   = 3,
+    direction = "left",
+    action    = function()
+        hl.dispatch(hl.dsp.window.cycle_next())
+    end,
+})
+hl.gesture({
+    fingers   = 3,
+    direction = "right",
+    action    = function()
+        hl.dispatch(hl.dsp.window.cycle_next({ next = false }))
+    end,
+})
 
 ----------------------------------------------
 ---- FIRST-BOOT SCHEME & WALLPAPER SEEDER ----
